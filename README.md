@@ -20,7 +20,7 @@ The client reads the environment; `Mettr.configure` wins.
 
 | variable | what |
 |---|---|
-| `METTR_SECRET_KEY` | the site's secret key (mettr, the site's settings, API keys); keep it on the server |
+| `METTR_SECRET_KEY` | the site's secret key (mettr, the site's settings, Tracking); keep it on the server |
 | `METTR_PUBLIC_KEY` | the site's public key, for the script tag and the proxy |
 | `METTR_ENABLED` | `true` or `false`; by default on once a key is set (Rails: only in production) |
 | `METTR_PROXY_PATH` | the first-party path, `_live` by default; empty serves the script from mettr |
