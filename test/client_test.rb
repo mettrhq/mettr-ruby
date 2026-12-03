@@ -23,6 +23,11 @@ class ContractTest < Minitest::Test
     assert_equal SHARED["response_time_sample"], C::RESPONSE_TIME_SAMPLE
     assert_equal SHARED["crawler_pattern"], C::CRAWLER_PATTERN.source
     assert_equal SHARED["cloudflare"], C::CLOUDFLARE
+    assert_equal SHARED["mcp"].except("about"), {
+      "methods" => C::MCP_METHODS, "props" => C::MCP_PROPS, "outcomes" => C::MCP_OUTCOMES,
+      "error_length" => C::MCP_ERROR_LENGTH, "meta" => C::MCP_META.transform_keys(&:to_s),
+      "session_header" => C::MCP_SESSION_HEADER
+    }
   end
 end
 

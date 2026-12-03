@@ -6,6 +6,7 @@ require "mettr/ip"
 require "mettr/transport"
 require "mettr/client"
 require "mettr/rack"
+require "mettr/mcp"
 
 # mettr for Ruby: live analytics for websites and SaaS products. Mettr.client
 # sends the app's own events, crawlers' visits, 404s, exceptions and

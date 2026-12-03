@@ -90,6 +90,32 @@ Mettr.subscription(
 )
 ```
 
+## Your MCP server
+
+If your app runs an MCP server, mettr shows how AI assistants use it:
+calls, tools, clients, failures and time. Put `Mettr::Mcp` before the
+server's own auth, so a 401 that sends a client to sign in counts too:
+
+```ruby
+# Rails: config/application.rb
+config.middleware.use Mettr::Mcp, path: "/mcp"   # errors: true keeps failed calls' messages
+
+# Rack
+use Mettr::Mcp, path: "/mcp", user: ->(env) { env["warden"]&.user&.id }
+```
+
+`path:` takes a string, a regexp, or `nil` for every request that reaches
+it. The user is read once the server has answered (Mettr.configure's
+`user`, else Warden's). Each handshake, tool call, resource read and
+prompt becomes an `mcp.*` event with the client (Claude, ChatGPT,
+Cursor...), how it ended and how long it took. Only the tool's,
+resource's or prompt's name is sent, never the arguments or the result,
+and nothing of the assistant's address or user agent. A failed call's
+message is sent only with `errors: true` (it may quote the user), cut to
+200 characters; the session id only as a hash. `Mettr::Rack` sends no
+crawl, 404 or timing for the path. Read with Pro: see
+[MCP analytics](https://mettr.app/docs/mcp-analytics).
+
 ## History and deploys
 
 ```ruby

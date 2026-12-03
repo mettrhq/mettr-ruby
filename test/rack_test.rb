@@ -97,11 +97,14 @@ class RackTest < Minitest::Test
 
   def test_takes_the_apps_client_by_default
     Mettr.reset!
-    Mettr.configure { |config| config.options = {secret_key: "sk", enabled: true, flush_interval: 0, transport: @transport} }
+    Mettr.configure do |config|
+      # Every request sampled, so Kernel#rand (always under 1) decides nothing.
+      config.options = {secret_key: "sk", enabled: true, flush_interval: 0, transport: @transport, response_time_sample: 1.0}
+    end
     Mettr::Rack.new(APP).call(Rack::MockRequest.env_for("/nope"))
     Mettr.client.flush
 
-    assert_equal ["404"], @transport.events.map { |event| event["name"] }
+    assert_equal ["404", "response_time"], @transport.events.map { |event| event["name"] }
   ensure
     Mettr.reset!
   end

@@ -32,6 +32,20 @@ module Mettr
     SCRIPT_CACHE_SECONDS = 3600
     SCRIPT_RETRY_SECONDS = 60
 
+    # Calls to the customer's own MCP server (Mettr::Mcp).
+    MCP_METHODS = {
+      "initialize" => "mcp.connect",
+      "server/discover" => "mcp.connect",
+      "tools/call" => "mcp.tool",
+      "resources/read" => "mcp.resource",
+      "prompts/get" => "mcp.prompt"
+    }.freeze
+    MCP_PROPS = %w[tool resource prompt client client_version protocol outcome status duration_ms error_code error session].freeze
+    MCP_OUTCOMES = %w[ok tool_error error sign_in forbidden throttled failed].freeze
+    MCP_ERROR_LENGTH = 200
+    MCP_META = {client_info: "io.modelcontextprotocol/clientInfo", protocol_version: "io.modelcontextprotocol/protocolVersion"}.freeze
+    MCP_SESSION_HEADER = "Mcp-Session-Id"
+
     TIMEOUT_SECONDS = 3
     RESPONSE_TIME_SAMPLE = 0.05
 

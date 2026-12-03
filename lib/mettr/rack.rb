@@ -81,6 +81,9 @@ module Mettr
     end
 
     def finish(client, env, status, started)
+      # An MCP server's requests are its clients' calls (Mettr::Mcp), not page visits.
+      return if env[Mettr::Mcp::ENV_KEY]
+
       client.finished(
         status: status.to_i,
         ms: (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000,
