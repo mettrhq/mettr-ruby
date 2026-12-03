@@ -1,0 +1,8 @@
+/vendor
+/coverage
+/.bundle
+/pkg
+*.gem
+.DS_Store
+/.idea
+/.vscode

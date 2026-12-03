@@ -1,0 +1,55 @@
+# Publishes the mettr gem to RubyGems when a vX.Y.Z tag is pushed, with
+# Trusted Publishing (no API key stored anywhere).
+#
+# One-time setup on rubygems.org → the gem (or, before the first release,
+# your profile → Pending trusted publishers) → Trusted publishers → GitHub
+# Actions: Repository owner mettrhq, name mettr-ruby, workflow
+# publish.yml, environment rubygems; and a "rubygems" environment in the
+# repository's settings, with the user as a required reviewer.
+#
+# Releasing: bump VERSION in lib/mettr/version.rb, commit, then
+#   git tag v0.1.0 && git push origin v0.1.0
+
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish on RubyGems
+    runs-on: ubuntu-latest
+    environment: rubygems
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+
+      - name: Tag matches the version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: test "$TAG" = "v$(ruby -Ilib -rmettr/version -e 'print Mettr::VERSION')"
+
+      - name: Lint and tests
+        run: bundle exec standardrb lib test && bundle exec rake test
+
+      - name: Configure trusted publishing credentials
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+
+      - name: Publish
+        run: gem build mettr.gemspec && gem push mettr-*.gem
