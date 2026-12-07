@@ -7,8 +7,13 @@ require "time"
 module Mettr
   # What the current request knows of the visitor. mettr uses the address for
   # the place and the visitor hash, and keeps nothing of it. Staff (the
-  # site's own people) send nothing.
-  Visitor = Struct.new(:url, :ip, :user_agent, :user_id, :staff)
+  # site's own people) send nothing. The referrer (the Referer header, the
+  # page they came from) goes with errors alone, so mettr tells a broken
+  # link on the site from a scanner's guess, which comes with none.
+  Visitor = Struct.new(:url, :ip, :user_agent, :user_id, :staff, :referrer)
+
+  # The longest referrer mettr takes: a longer one is left out.
+  MAX_REFERRER = 8000
 
   # mettr's client: collects events and sends them in batches from a
   # background thread, so a request never waits on mettr. Sending never
@@ -105,6 +110,7 @@ module Mettr
         "url" => event.key?("url") ? event["url"] : visitor.url,
         "ip" => event["ip"] || visitor.ip,
         "user_agent" => event["user_agent"] || visitor.user_agent,
+        "referrer" => error_referrer(event, visitor),
         # A crawl is nobody's (mettr refuses one with a user).
         "user_id" => (event["type"] == "crawl") ? nil : event["user_id"] || visitor.user_id,
         "props" => (props.nil? || props.empty?) ? nil : props.transform_keys(&:to_s)
@@ -273,6 +279,15 @@ module Mettr
     end
 
     private
+
+    # An error's referrer as mettr takes it: the visitor's, unless the event
+    # names its own; none for an empty one or one too long. mettr strips its
+    # secrets before it keeps it.
+    def error_referrer(event, visitor)
+      referrer = event["referrer"] || ((event["type"] == "error") ? visitor.referrer : nil)
+
+      referrer if referrer && !referrer.empty? && referrer.length <= MAX_REFERRER
+    end
 
     def schedule(now)
       return flush if now

@@ -54,7 +54,8 @@ module Mettr
         ip: Mettr::IP.visitor(relay, env["HTTP_CF_CONNECTING_IP"]),
         user_agent: env["HTTP_USER_AGENT"],
         user_id: user_id&.to_s,
-        staff: @staff ? @staff.call(env) : false
+        staff: @staff ? @staff.call(env) : false,
+        referrer: env["HTTP_REFERER"]
       )
     end
 

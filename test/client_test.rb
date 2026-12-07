@@ -263,6 +263,30 @@ class ClientTest < Minitest::Test
     refute mettr.ignores?(nil)
   end
 
+  def test_an_error_goes_with_the_page_the_visitor_came_from
+    mettr = client(response_time_sample: 0)
+    came = VISITOR.dup.tap { |visitor| visitor.referrer = "https://example.com/docs" }
+
+    mettr.finished(status: 404, ms: 3, route: nil, visitor: came)
+    mettr.error("PaymentFailed", nil, came)
+    # One the event names wins, even on another kind of event.
+    mettr.record({type: "pageview", referrer: "https://www.google.com/"}, came)
+    mettr.event("signup", nil, came)
+    # Empty, or longer than mettr takes: left out.
+    mettr.error("404", nil, VISITOR.dup.tap { |visitor| visitor.referrer = "" })
+    mettr.error("404", nil, VISITOR.dup.tap { |visitor| visitor.referrer = "https://example.com/" + "a" * Mettr::MAX_REFERRER })
+    mettr.flush
+
+    assert_equal [
+      "https://example.com/docs",
+      "https://example.com/docs",
+      "https://www.google.com/",
+      nil,
+      nil,
+      nil
+    ], @transport.events.map { |event| event["referrer"] }
+  end
+
   def test_neither_404s_nor_crawls_nor_timings_when_told_not_to
     mettr = client(track: {not_found: false, crawlers: false}, response_time_sample: 0)
     mettr.finished(status: 404, ms: 3, route: nil, visitor: VISITOR)

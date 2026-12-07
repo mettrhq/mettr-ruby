@@ -130,6 +130,9 @@ Mettr.client.annotation("Deployed v2.4", url: "https://github.com/acme/app/relea
 - A person's 404, as an error.
 - An exception, by its class only, never its message; a client's error
   (a status under 500) is not one.
+- With each error, the page the visitor came from (the `Referer` header),
+  so mettr tells a broken link on your own site from a scanner's guess;
+  mettr strips it of tokens and signatures before keeping it.
 - One request in twenty's response time, by route.
 - Nothing for `/up` (`ignore`), for staff, or while mettr is off.
 

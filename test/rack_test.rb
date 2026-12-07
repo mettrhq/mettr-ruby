@@ -27,7 +27,7 @@ class RackTest < Minitest::Test
 
   def test_sends_404s_crawls_exceptions_and_timings
     header "User-Agent", "Mozilla/5.0"
-    get "/nope?x=1", {}, "REMOTE_ADDR" => "203.0.113.7", "warden" => Struct.new(:user).new(Struct.new(:id).new(42))
+    get "/nope?x=1", {}, "REMOTE_ADDR" => "203.0.113.7", "HTTP_REFERER" => "http://example.org/docs", "warden" => Struct.new(:user).new(Struct.new(:id).new(42))
     header "User-Agent", "DuckDuckBot/1.1"
     get "/posts/1"
     header "User-Agent", nil
@@ -42,6 +42,8 @@ class RackTest < Minitest::Test
       ["error", "exception", {"class" => "KeyError"}, "http://example.org/boom", "127.0.0.1", nil],
       ["event", "response_time", {"ms" => 0, "route" => "(none)", "status" => 500}, "http://example.org/boom", "127.0.0.1", nil]
     ], untimed(@transport.events).map { |e| [e["type"], e["name"], e["props"], e["url"], e["ip"], e["user_id"]] }
+    # The 404 goes with the page the visitor came from; its timing does not.
+    assert_equal ["http://example.org/docs", nil], @transport.events.first(2).map { |e| e["referrer"] }
   end
 
   def test_serves_the_proxy
