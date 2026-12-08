@@ -263,6 +263,25 @@ class ClientTest < Minitest::Test
     refute mettr.ignores?(nil)
   end
 
+  def test_a_feed_reader_is_a_crawler_and_a_cubot_phone_a_person
+    mettr = client
+    cubot = "Mozilla/5.0 (Linux; Android 13; CUBOT KINGKONG 9) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"
+
+    assert mettr.crawler?("Feedly/1.0 (+http://www.feedly.com/fetcher.html; 3 subscribers)")
+    assert mettr.crawler?("Mozilla/5.0 (compatible; Amzn-User/0.1)")
+    refute mettr.crawler?(cubot)
+    # Asked again, the answer comes from what was kept.
+    refute mettr.crawler?(cubot)
+  end
+
+  def test_the_answers_kept_start_again_once_full
+    mettr = client
+
+    Mettr::Contract::CRAWLER_ANSWERS.times { |i| mettr.crawler?("Agent #{i}") }
+    assert mettr.crawler?("Googlebot/2.1")
+    assert_equal 1, mettr.instance_variable_get(:@answers).size
+  end
+
   def test_an_error_goes_with_the_page_the_visitor_came_from
     mettr = client(response_time_sample: 0)
     came = VISITOR.dup.tap { |visitor| visitor.referrer = "https://example.com/docs" }

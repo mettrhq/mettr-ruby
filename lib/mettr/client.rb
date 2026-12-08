@@ -57,6 +57,8 @@ module Mettr
       @on_error = on_error
       @random = random
       @mutex = Mutex.new
+      @answers = {}
+      @answers_mutex = Mutex.new
       @events = []
       @subscriptions = []
       @thread = nil
@@ -174,9 +176,18 @@ module Mettr
       request(Contract::PATHS[:annotations], {"title" => title, "url" => url, "ts" => moment(ts)}.compact)
     end
 
-    # Whether a user agent is a crawler's, as the middleware reads it.
+    # Whether a user agent is a crawler's, as the middleware reads it. The
+    # pattern is long and the same few agents come back, so each answer is
+    # kept (up to CRAWLER_ANSWERS, then the list starts again).
     def crawler?(user_agent)
-      @track[:crawlers] && !user_agent.nil? && @crawler_pattern.match?(user_agent)
+      return false unless @track[:crawlers] && !user_agent.nil?
+
+      @answers_mutex.synchronize do
+        @answers.fetch(user_agent) do
+          @answers.clear if @answers.size >= Contract::CRAWLER_ANSWERS
+          @answers[user_agent] = @crawler_pattern.match?(user_agent)
+        end
+      end
     end
 
     # Whether a URL or path is one mettr sends nothing for (a * matches anything).

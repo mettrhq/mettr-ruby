@@ -49,12 +49,36 @@ module Mettr
     TIMEOUT_SECONDS = 3
     RESPONSE_TIME_SAMPLE = 0.05
 
+    # A quick filter held to the list of bots mettr's door knows, so people's
+    # requests stay home; mettr names the crawler. Long: the client keeps each
+    # user agent's answer (crawler?). Single quotes keep each \b as written.
     CRAWLER_PATTERN = Regexp.new(
-      "bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|embedly|iframely|whatsapp|perplexity|chatgpt" \
-      "|claude|anthropic|cohere|diffbot|bytespider|meta-external|uptime|pingdom|statuscake|site24x7|checkly" \
-      "|screaming frog",
+      "(?:^|[^c]u|[^u])bot|crawl|rowler|spider|slurp|facebookexternalhit|facebookcatalog|embedly|iframely" \
+      "|whatsapp|perplexity|chatgpt|claude|anthropic|cohere|diffbot|bytespider|meta-external|uptime|pingdom" \
+      "|statuscake|site24x7|checkly|screaming frog|feed|rss|monitor|check|fetch|(?:^|[^m])scan|scrap" \
+      "|validator|health|inspect|probe|preview|proxy|agent|research|analy[sz]|audit|exporter|prerender" \
+      '|thumbnail|favicon|-user\b|-extended|-ai\b|index|grabber|parser|[-:]search\b|search ?console' \
+      "|mnogosearch|searcher|synthetic|nagios|prometheus|grafana|wordpress|google-|gemini|mistral|devin" \
+      '|manus|kimi|archive|dcv|verif|ssl|security|masscan|zgrab|gobuster|httpx|colly|scrapy|heritrix|\bk6\b' \
+      "|apachebench|wappalyzer|builtwith|gtmetrix|siteimprove|sitebulb|seobility|seokicks|sistrix|backlink" \
+      "|link ?checker|linkwalker|catchpoint|dynatrace|ruxit|thousandeyes|munin|collectd|prtg|nodeping" \
+      "|httpmon|yottaa|uptimia|montastic|mshots|xenforo|yourls|matomo|phpmyadmin|tineye|grammarly|asana" \
+      "|bluesky|friendica|castopod|substack|bloglovin|bloglines|netvibes|feedly|inoreader|simplepie|magpie" \
+      "|freshrss|tiny tiny|commafeed|meltwater|muckrack|sprinklr|datanyze|dataprovider|lycos|startpagina" \
+      "|wikido|pagepeeker|webthumbnail|miniature|shopalike|shopwiki|amzn|novaact|buyforme|copilot" \
+      "|character-ai|phantomas|spinn3r|sitesucker|detectify|assetnote|recordedfuture|valimail|paypal ipn" \
+      "|seekport|mixnode|webmon|browsershots|twingly|opengraph|img2dataset|whatcms|hypestat|marketgoo" \
+      "|wpmu dev|ezgif|functionize|-google|owler|lookup|domain|measurement|detector|dummy connection|bubing" \
+      "|webzio|sparkler|nuzzel|blogtrottr|bazqux|addthis|arachni|l9tcpid|l9explore|xpanse|barracuda" \
+      "|clickagy|workona|apps script|ltx71|riddler|adbeat|dataxu|pingadmin|webdatastats|cincraw|abonti" \
+      "|internetmeasurement|adstxt|macocu|pigafetta|cotoyogi|sbider|imagesift|evc-batch|ezooms|kouio|wotbox" \
+      "|vagabondo|tracemyfile|brandverity|emailwolf|hackermention|htmlyse|fontradar|copyvio|rootevidence" \
+      "|prorata|poggio|googleother|yandex|qwantify|yeti|mastodon",
       Regexp::IGNORECASE
     )
+
+    # User agents whose crawler? answer a client keeps.
+    CRAWLER_ANSWERS = 1024
 
     # Cloudflare's addresses, from cloudflare.com/ips (October 2026).
     CLOUDFLARE = %w[
