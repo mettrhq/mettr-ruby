@@ -347,17 +347,19 @@ class ClientTest < Minitest::Test
       "events" => [
         {"type" => "pageview", "url" => "https://example.com/a", "referrer" => "https://google.com/", "user_id" => "forged", "ts" => "2020-01-01"},
         {"type" => "revenue", "name" => "fake", "revenue" => {"amount" => 1000, "currency" => "USD"}},
+        {"type" => "error", "name" => "js_error", "url" => "https://example.com/a", "props" => {"message" => "x is not defined", "class" => "ReferenceError", "line" => 3}},
         {"type" => "vital", "url" => "https://example.com/a", "props" => {"lcp" => 1200}},
         {"type" => "presence", "url" => 42},
         "nonsense"
       ]
     }
 
-    assert_equal [202, {"accepted" => 3}], mettr.proxy_events(JSON.generate(body), VISITOR)
+    assert_equal [202, {"accepted" => 4}], mettr.proxy_events(JSON.generate(body), VISITOR)
     mettr.flush
     seen = {"ip" => "203.0.113.7", "user_agent" => "Mozilla/5.0", "user_id" => "42"}
     assert_equal [
       {"type" => "pageview", "url" => "https://example.com/a", "referrer" => "https://google.com/", **seen},
+      {"type" => "error", "name" => "js_error", "url" => "https://example.com/a", "props" => {"message" => "x is not defined", "class" => "ReferenceError", "line" => 3}, **seen},
       {"type" => "vital", "url" => "https://example.com/a", "props" => {"lcp" => 1200}, **seen},
       {"type" => "presence", **seen}
     ], @transport.events

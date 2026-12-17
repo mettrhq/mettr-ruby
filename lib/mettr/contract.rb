@@ -27,7 +27,7 @@ module Mettr
     PROXY_PATH = "_live"
     PROXY_MAX_BYTES = 65_536
     PROXY_MAX_EVENTS = 20
-    PROXY_TYPES = %w[pageview event engagement vital presence].freeze
+    PROXY_TYPES = %w[pageview event error engagement vital presence].freeze
     PROXY_FIELDS = %w[type name url referrer props automated].freeze
     SCRIPT_CACHE_SECONDS = 3600
     SCRIPT_RETRY_SECONDS = 60
