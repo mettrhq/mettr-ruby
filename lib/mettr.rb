@@ -3,6 +3,7 @@
 require "mettr/version"
 require "mettr/contract"
 require "mettr/ip"
+require "mettr/place"
 require "mettr/transport"
 require "mettr/client"
 require "mettr/rack"

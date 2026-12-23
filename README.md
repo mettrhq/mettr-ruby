@@ -59,6 +59,11 @@ use Mettr::Rack, user: ->(env) { env["rack.session"]&.dig("user_id") }
 Behind a proxy of your own whose address is `REMOTE_ADDR`, pass
 `trust_forwarded: true`. In a template: `Mettr.client.script_tag`.
 
+Behind Cloudflare, visitors are placed where it says they are: the country,
+and the city once the zone adds visitor location headers. With a Worker in
+front of the app that hands the place on (`withPlace` of
+`@mettr/cloudflare`), set `METTR_WORKER=true`.
+
 ## Your own events
 
 ```ruby

@@ -19,12 +19,18 @@ module Mettr
       source = parse(relay)
       return (relay.nil? || relay.empty?) ? nil : relay if source.nil?
 
-      if connecting && NETWORKS.any? { |network| network.family == source.family && network.include?(source) }
+      if connecting && cloudflare?(relay)
         visitor = parse(connecting)
         return visitor.to_s unless visitor.nil?
       end
 
       source.to_s
+    end
+
+    # Whether Cloudflare relayed the request, so its headers can be believed.
+    def cloudflare?(relay)
+      source = parse(relay)
+      !source.nil? && NETWORKS.any? { |network| network.family == source.family && network.include?(source) }
     end
 
     # The first address of X-Forwarded-For: the client, as the proxies saw it.

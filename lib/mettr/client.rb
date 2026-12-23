@@ -9,8 +9,9 @@ module Mettr
   # the place and the visitor hash, and keeps nothing of it. Staff (the
   # site's own people) send nothing. The referrer (the Referer header, the
   # page they came from) goes with errors alone, so mettr tells a broken
-  # link on the site from a scanner's guess, which comes with none.
-  Visitor = Struct.new(:url, :ip, :user_agent, :user_id, :staff, :referrer)
+  # link on the site from a scanner's guess, which comes with none. The place
+  # is where they are, when known better than by the address (Mettr::Place).
+  Visitor = Struct.new(:url, :ip, :user_agent, :user_id, :staff, :referrer, :place)
 
   # The longest referrer mettr takes: a longer one is left out.
   MAX_REFERRER = 8000
@@ -111,6 +112,8 @@ module Mettr
         # An event that says its own address keeps it, even none.
         "url" => event.key?("url") ? event["url"] : visitor.url,
         "ip" => event["ip"] || visitor.ip,
+        # The visitor's, so never beside an address the event names itself.
+        "place" => event["place"] || (event["ip"] ? nil : visitor.place),
         "user_agent" => event["user_agent"] || visitor.user_agent,
         "referrer" => error_referrer(event, visitor),
         # A crawl is nobody's (mettr refuses one with a user).

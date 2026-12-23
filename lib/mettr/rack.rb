@@ -55,7 +55,8 @@ module Mettr
         user_agent: env["HTTP_USER_AGENT"],
         user_id: user_id&.to_s,
         staff: @staff ? @staff.call(env) : false,
-        referrer: env["HTTP_REFERER"]
+        referrer: env["HTTP_REFERER"],
+        place: Mettr::Place.visitor(relay, env)
       )
     end
 
