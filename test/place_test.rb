@@ -46,6 +46,15 @@ class PlaceTest < Minitest::Test
     assert_nil placed({"HTTP_CF_IPCOUNTRY" => "UA"}, nil)
   end
 
+  def test_the_relay_may_be_the_visitors_address_already
+    headers = ->(connecting) { {"HTTP_CF_IPCOUNTRY" => "UA", "HTTP_CF_CONNECTING_IP" => connecting} }
+
+    assert_equal({"country" => "UA"}, placed(headers["203.0.113.9"], "::ffff:203.0.113.9"))
+    assert_equal({"country" => "UA"}, placed(headers["2001:DB8:0::7"], "2001:db8::7"))
+    assert_nil placed(headers["203.0.113.9"], "198.51.100.4")
+    assert_nil placed(headers["nonsense"], "nonsense")
+  end
+
   def test_the_workers_place_once_it_is_on
     assert_equal({"country" => "DE"}, placed(handed(KYIV)))
 

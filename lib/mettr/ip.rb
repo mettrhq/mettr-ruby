@@ -33,6 +33,15 @@ module Mettr
       !source.nil? && NETWORKS.any? { |network| network.family == source.family && network.include?(source) }
     end
 
+    # Whether Cloudflare's word on the visitor's place counts: it relayed the
+    # request, or the relay is the visitor's address already (Rails's
+    # remote_ip, trust_forwarded), so that the two agree. Sent past
+    # Cloudflare, such a request could misplace only its own sender.
+    def placed_by_cloudflare?(relay, connecting)
+      source = parse(relay)
+      !source.nil? && (cloudflare?(relay) || source == parse(connecting))
+    end
+
     # The first address of X-Forwarded-For: the client, as the proxies saw it.
     def forwarded_for(header)
       first = header.to_s.split(",").first.to_s.strip

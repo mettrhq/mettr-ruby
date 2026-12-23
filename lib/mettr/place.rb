@@ -28,7 +28,7 @@ module Mettr
     # headers: the country, and the rest when the zone adds visitor location
     # headers.
     def visitor(relay, env)
-      return nil unless IP.cloudflare?(relay)
+      return nil unless IP.placed_by_cloudflare?(relay, env["HTTP_CF_CONNECTING_IP"])
 
       worker = %w[1 true yes on].include?(ENV["METTR_WORKER"].to_s.downcase)
       (from_worker(env[WORKER]) if worker) || known(HEADERS.transform_values { |name| env[name] })
